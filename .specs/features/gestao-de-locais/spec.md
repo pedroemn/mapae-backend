@@ -1,5 +1,8 @@
 # Gestão administrativa de locais (BACK-012) Specification
 
+**Status**: Approved
+**Approved**: 2026-11-29 - user: "Sim." (resposta à Q26, "Mesmo entendimento?", depois da correção da AD-042)
+
 ## Problem Statement
 
 Hoje um local só entra no mapa pelo autocadastro da loja (`POST /api/v1/lojas`), que chega sem posição, sem descrição, sem categoria e sem endereço. Não existe perfil administrador, então ninguém consegue garantir que os dados do mapa são confiáveis. A BACK-012 cria o perfil ADMIN e o serviço com que a equipe administrativa cadastra, consulta, edita, desativa e reativa locais completos, inclusive eventos com período. O painel que vai consumir essa API é outra entrega.

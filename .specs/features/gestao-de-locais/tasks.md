@@ -11,7 +11,15 @@ Sem commits do agente (AD-001): cada task termina com o gate verde e as mudança
 ---
 
 **Design**: `.specs/features/gestao-de-locais/design.md`
-**Status**: Draft (aguarda liberação do usuário para começar a T0)
+**Status**: In Progress
+**Approved**: 2026-11-29 - user: "Pode começar. Vamos seguir uma regra que a cada final de task, manda um resumo do que foi feito, do que foi implementado e a questão dos testes também."
+**Build**: `./mvnw -q verify`
+
+**Desvios do processo da skill, escolhidos pelo usuário em 2026-11-29:**
+
+- Sem commits (AD-001 mantida). Cada task termina com o gate verde no working tree; as checagens que exigem árvore limpa no `HEAD` não se aplicam.
+- Sem Python na máquina. Os scripts `validate_*.py` e `check_proofs.py` não rodam; as mesmas checagens são feitas lendo os arquivos, e as provas rodam à mão no fim.
+- Execução inline nesta sessão, sem sub-agentes por lote. O Verificador independente roda no fim.
 
 ---
 
@@ -74,9 +82,9 @@ T9 → T10
 
 **Done when**:
 
-- [ ] `./mvnw test` roda sem nenhuma variável `CLOUDFLARE_*` / `MAPAE_R2_*`
-- [ ] Teste da URL pública com e sem o R2 configurado
-- [ ] Gate check passes: `./mvnw test`
+- [x] `./mvnw test` roda sem nenhuma variável `CLOUDFLARE_*`
+- [x] Teste da URL pública com e sem o R2 configurado
+- [x] Gate check passes: `./mvnw test` (162 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: full
@@ -274,3 +282,140 @@ T9 → T10
 
 **Tests**: none
 **Gate**: build
+
+---
+
+## Checks
+
+Cada prova é um comando próprio, julgado pelo código de saída. O Surefire falha quando o filtro não seleciona nenhum teste (`failIfNoSpecifiedTests`), então um nome errado aparece como falha. Os nomes dos testes podem ser ajustados durante a task; a checagem é atualizada junto.
+
+**C1** - O projeto compila com o SDK S3 declarado (GLOC-39, AC 1)
+Proof: `./mvnw -q compile`
+
+**C2** - Sem as variáveis do R2, a aplicação sobe e a foto sai só com a chave (GLOC-40, AC 2)
+Proof: `./mvnw -q test -Dtest='ArmazenamentoSemR2Tests'`
+
+**C3** - Com o R2 configurado, `S3Client` e `S3Presigner` usam o mesmo endpoint e a URL pública usa o endereço da CDN (GLOC-41, AC 3)
+Proof: `./mvnw -q test -Dtest='ArmazenamentoComR2Tests'`
+
+**C4** - A tabela `administrador` tem as colunas de conta, `tipo_perfil = 'ADMIN'`, índices únicos sem diferenciar maiúsculas e RLS (GLOC-01, AC 1)
+Proof: `./mvnw -q test -Dtest='AdministradorSchemaTests'`
+
+**C5** - Com as variáveis e sem admin, a subida cria o admin `admin` ATIVO e com primeiro acesso pendente (GLOC-02, AC 2)
+Proof: `./mvnw -q test -Dtest='AdminInicialTests#criaOAdminNaSubida*'`
+
+**C6** - Com admin existente ou sem as variáveis, a subida não cria nem altera admin (GLOC-03, AC 3)
+Proof: `./mvnw -q test -Dtest='AdminInicialTests#naoDuplica*,AdminInicialSemVariaveisTests'`
+
+**C7** - Login de admin certo devolve 200 com JWT de `perfil = ADMIN` (GLOC-04, AC 4)
+Proof: `./mvnw -q test -Dtest='LoginAdminTests#loginValido*'`
+
+**C8** - Login inexistente e senha errada dão o mesmo 401; conta não ATIVO dá 403 (GLOC-05, AC 5)
+Proof: `./mvnw -q test -Dtest='LoginAdminTests#login*Errad*,LoginAdminTests#contaNaoAtiva*'`
+
+**C9** - `/contas/eu`, conclusão do primeiro acesso e troca de senha atendem o admin (GLOC-06, AC 6)
+Proof: `./mvnw -q test -Dtest='ContaAdminTests'`
+
+**C10** - `/api/v1/admin/**` sem token ou com token inválido dá 401 em Problem Details (GLOC-07, AC 1)
+Proof: `./mvnw -q test -Dtest='SegurancaAdminTests#semToken*'`
+
+**C11** - `/api/v1/admin/**` com token de USUARIO ou LOJA dá 403 em Problem Details (GLOC-08, AC 2)
+Proof: `./mvnw -q test -Dtest='SegurancaAdminTests#tokenDe*Da403'`
+
+**C12** - `/api/v1/admin/**` com token de ADMIN é atendida (GLOC-09, AC 3)
+Proof: `./mvnw -q test -Dtest='SegurancaAdminTests#tokenDeAdmin*'`
+
+**C13** - A migração cria `categoria` com as 11 categorias (GLOC-10, AC 1)
+Proof: `./mvnw -q test -Dtest='GestaoLocaisSchemaTests#categorias*'`
+
+**C14** - `GET /api/v1/categorias` sem token devolve as 11 por `nome` (GLOC-11, AC 2)
+Proof: `./mvnw -q test -Dtest='CategoriasTests'`
+
+**C15** - Cadastro válido dá 201 com `Location`, `situacao = ATIVO`, `criadoPor` do admin e sem login de loja (GLOC-12, AC 1)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#cadastroValido*'`
+
+**C16** - Cada campo obrigatório ausente ou fora da regra dá 400 com o campo em `campos` (GLOC-13, AC 2)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#campoObrigatorio*,AdminLocaisCadastroTests#campoForaDaRegra*'`
+
+**C17** - Os campos opcionais podem faltar (GLOC-14, AC 3)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#soComObrigatorios*'`
+
+**C18** - Categoria inexistente dá 400 em `campos.categoriaId` (GLOC-15, AC 4)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#categoriaInexistente*'`
+
+**C19** - Horário inválido ou sobreposto, inclusive o que passa da meia-noite, dá 400 em `campos.horarios` (GLOC-16, AC 5)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#horario*'`
+
+**C20** - Mais de 10 fotos ou foto repetida dá 400 em `campos.fotos` (GLOC-17, AC 6)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#foto*'`
+
+**C21** - Evento exige `inicio` e `fim` com `fim > inicio` e recusa horários; não evento recusa período (GLOC-18, AC 7)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#evento*,AdminLocaisCadastroTests#periodoForaDeEvento*'`
+
+**C22** - Nome repetido é aceito (GLOC-19, AC 8)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#nomeRepetido*'`
+
+**C23** - Campos do servidor no corpo são ignorados (GLOC-20, AC 9)
+Proof: `./mvnw -q test -Dtest='AdminLocaisCadastroTests#camposDoServidor*'`
+
+**C24** - A lista é paginada por `nome` e mostra ativos, desativados e eventos encerrados (GLOC-21, AC 1)
+Proof: `./mvnw -q test -Dtest='AdminLocaisConsultaTests#lista*'`
+
+**C25** - A lista filtra por situação, categoria e nome (GLOC-22, AC 2)
+Proof: `./mvnw -q test -Dtest='AdminLocaisConsultaTests#filtr*'`
+
+**C26** - Padrão `pagina = 0`, `tamanho = 20`; fora dos limites dá 400 (GLOC-23, AC 3)
+Proof: `./mvnw -q test -Dtest='AdminLocaisConsultaTests#paginacao*'`
+
+**C27** - O detalhe traz o local completo com histórico; id inexistente dá 404 (GLOC-24, AC 4)
+Proof: `./mvnw -q test -Dtest='AdminLocaisConsultaTests#detalhe*'`
+
+**C28** - `PUT` válido substitui os dados e grava `atualizadoPor` e `atualizadoEm` (GLOC-25, AC 1)
+Proof: `./mvnw -q test -Dtest='AdminLocaisEdicaoTests#edicaoValida*'`
+
+**C29** - `PUT` inválido dá 400 e não altera nada (GLOC-26, AC 2)
+Proof: `./mvnw -q test -Dtest='AdminLocaisEdicaoTests#edicaoInvalida*'`
+
+**C30** - `PUT` em id inexistente dá 404 (GLOC-27, AC 3)
+Proof: `./mvnw -q test -Dtest='AdminLocaisEdicaoTests#edicaoDeIdInexistente*'`
+
+**C31** - Local desativado pode ser editado e continua desativado (GLOC-28, AC 4)
+Proof: `./mvnw -q test -Dtest='AdminLocaisEdicaoTests#editarDesativado*'`
+
+**C32** - Editar uma loja não mexe no login dela (GLOC-29, AC 5)
+Proof: `./mvnw -q test -Dtest='AdminLocaisEdicaoTests#editarLoja*'`
+
+**C33** - Desativar dá 204, grava `desativadoPor` e `desativadoEm`, e repetir não altera nada (GLOC-30, AC 1)
+Proof: `./mvnw -q test -Dtest='AdminLocaisDesativacaoTests#desativar*'`
+
+**C34** - Reativar dá 204, limpa o histórico de desativação, e repetir não altera nada (GLOC-31, AC 2)
+Proof: `./mvnw -q test -Dtest='AdminLocaisDesativacaoTests#reativar*'`
+
+**C35** - Desativar não apaga o local, os horários nem as fotos (GLOC-32, AC 3)
+Proof: `./mvnw -q test -Dtest='AdminLocaisDesativacaoTests#naoApaga*'`
+
+**C36** - Loja desativada continua logando (GLOC-33, AC 4)
+Proof: `./mvnw -q test -Dtest='AdminLocaisDesativacaoTests#lojaDesativada*'`
+
+**C37** - Desativar ou reativar id inexistente dá 404 (GLOC-34, AC 5)
+Proof: `./mvnw -q test -Dtest='AdminLocaisDesativacaoTests#idInexistente*'`
+
+**C38** - Local desativado e evento encerrado ficam fora de `/area` e `/proximos` (GLOC-35, AC 1)
+Proof: `./mvnw -q test -Dtest='DescobertaTests#foraDoMapa*'`
+
+**C39** - Evento futuro aparece no mapa (GLOC-36, AC 2)
+Proof: `./mvnw -q test -Dtest='DescobertaTests#eventoFuturo*'`
+
+**C40** - `aceitaInteracao` é falso para inexistente, desativado e evento encerrado, e verdadeiro para ativo (GLOC-37, AC 3)
+Proof: `./mvnw -q test -Dtest='DisponibilidadeDeLocalTests'`
+
+**C41** - As linhas que já existiam em `local` continuam iguais e ATIVO (GLOC-38, AC 4)
+Proof: `./mvnw -q test -Dtest='GestaoLocaisSchemaTests#linhasAntigas*'`
+
+---
+
+## Handoff
+
+**Settled mid-build:** "Manter AD-001", "Seguir sem Python", "Inline, nesta sessão" (2026-11-29).
+**Dispatched:** nenhum.
+**Walked:** não se aplica (feature sem tela).

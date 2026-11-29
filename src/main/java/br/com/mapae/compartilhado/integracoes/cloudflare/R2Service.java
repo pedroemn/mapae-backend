@@ -2,9 +2,6 @@ package br.com.mapae.compartilhado.integracoes.cloudflare;
 
 import java.time.Duration;
 
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Service;
-
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.GetObjectRequest;
@@ -15,23 +12,29 @@ import software.amazon.awssdk.services.s3.presigner.model.PresignedGetObjectRequ
 import software.amazon.awssdk.services.s3.presigner.model.PresignedPutObjectRequest;
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest;
 
-@Service
-public class R2Service implements ArmazenamentoService {
+/** Criado pelo {@link R2Config} só quando o R2 está configurado; o Spring chama close() ao desligar. */
+public class R2Service implements ArmazenamentoService, AutoCloseable {
 
     private final S3Client s3Client;
     private final S3Presigner s3Presigner;
     private final String bucketName;
     private final String publicUrl;
 
-    public R2Service(
-            S3Client s3Client,
-            S3Presigner s3Presigner,
-            @Value("${CLOUDFLARE_R2_BUCKET}") String bucketName,
-            @Value("${CLOUDFLARE_R2_PUBLIC_URL:}") String publicUrl) {
+    R2Service(S3Client s3Client, S3Presigner s3Presigner, String bucketName, String publicUrl) {
         this.s3Client = s3Client;
         this.s3Presigner = s3Presigner;
         this.bucketName = bucketName;
         this.publicUrl = publicUrl;
+    }
+
+    S3Client cliente() {
+        return s3Client;
+    }
+
+    @Override
+    public void close() {
+        s3Client.close();
+        s3Presigner.close();
     }
 
     /**

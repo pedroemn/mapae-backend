@@ -57,7 +57,7 @@ POST /api/v1/admin/locais  (Bearer)
 - **GestaoDeLocais**: `cadastrar`, `buscar`, `listar(filtro, pagina, tamanho)`, `editar`, `desativar`, `reativar`. As validações entre campos (horários, evento, categoria, fotos) lançam `LocalInvalidoException` (400 com `campos`). Id inexistente lança `LocalNaoEncontradoException` (404).
 - **DisponibilidadeDeLocal**: interface pública em `locais.aplicacao`, exposta como `@NamedInterface("disponibilidade")`, com implementação em `GestaoDeLocais` ou em um componente próprio.
 - **LocalRepository**: as 4 queries nativas ganham `AND l.situacao = 'ATIVO' AND (l.fim IS NULL OR l.fim > now())`. A listagem do admin usa `JpaSpecificationExecutor` ou uma `@Query` com filtros opcionais.
-- **R2**: `R2Propriedades` (`@ConfigurationProperties("mapae.r2")`) e `@ConditionalOnProperty("mapae.r2.bucket")` em `R2Config` e `R2Service`. Sem eles, um `ArmazenamentoService` padrão devolve a própria chave.
+- **R2**: `R2Propriedades` (`@ConfigurationProperties("mapae.r2")`, lido de `CLOUDFLARE_*`) e um único `@Bean ArmazenamentoService` em `R2Config`: com `bucket`, devolve o `R2Service`, com cliente e presigner no endpoint da conta; sem `bucket`, devolve o `ArmazenamentoSemR2`, que devolve a própria chave. Não usamos `@ConditionalOnProperty` porque ele trata a variável vazia (`${CLOUDFLARE_R2_BUCKET:}`) como presente.
 
 ## Data Models
 
