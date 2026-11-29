@@ -56,6 +56,19 @@ Registro das decisões tomadas em cada task do `mapae-backend`, com o motivo de 
 | AD-036 | JWT HS256 com Nimbus, validade de 24 h e segredo obrigatório | Contas e login | Proposta |
 | AD-037 | Só `/api/v1/contas/**` exige token; as outras rotas continuam públicas | Contas e login | Proposta |
 | AD-038 | `/api/v1/contas/eu` atende usuário e loja pela porta `ProvedorDeConta` | Contas e login | Proposta |
+| AD-039 | CORS liberado só para as origens do front, configuráveis por ambiente | Contas e login | Proposta |
+| AD-040 | Perfil ADMIN no módulo `administracao`; primeira conta criada na subida | Gestão de locais | Proposta |
+| AD-041 | `/api/v1/admin/**` exige perfil ADMIN (401 sem token, 403 com outro perfil) | Gestão de locais | Proposta |
+| AD-042 | Só o admin autenticado cadastra locais; o local cadastrado não ganha login de loja | Gestão de locais | Confirmada |
+| AD-043 | Situação do local separada do status da conta; desativar e reativar | Gestão de locais | Proposta |
+| AD-044 | Categorias em tabela, preenchidas por migração, com rota pública | Gestão de locais | Confirmada |
+| AD-045 | Obrigatoriedade dos campos na API e no serviço; colunas novas anuláveis | Gestão de locais | Confirmada |
+| AD-046 | Formatos de endereço, horários, faixa de preço e fotos | Gestão de locais | Proposta |
+| AD-047 | Evento é uma categoria com início e fim e sai do mapa depois do fim | Gestão de locais | Confirmada |
+| AD-048 | Descoberta filtra ativos e eventos não encerrados; interface `DisponibilidadeDeLocal` | Gestão de locais | Proposta |
+| AD-049 | Nada é apagado; histórico por `criado_por`, `atualizado_por` e datas | Gestão de locais | Proposta |
+| AD-050 | Edição por `PUT` completo e paginação do admin com máximo de 100 | Gestão de locais | Proposta |
+| AD-051 | R2 configurado por `R2Propriedades` e ligado só quando configurado | Gestão de locais | Proposta |
 
 ---
 
@@ -431,3 +444,92 @@ O review desta task apontou os itens abaixo, atualizados na task de consultas ge
   - O pré-voo (`OPTIONS`) das rotas protegidas passa sem token, e o 401 dessas rotas leva o cabeçalho CORS, para o front conseguir ler o erro e voltar ao login.
   - Origem fora da lista recebe 403 no pré-voo.
   - `CorsTests` cobre o pré-voo do login, o pré-voo de rota protegida, o 401 com cabeçalho CORS e a origem recusada.
+
+---
+
+## Task: Gestão administrativa de locais (BACK-012)
+
+**Data:** 2026-11-29
+**Situação:** especificada, ainda sem código. Spec, design e tasks em `.specs/features/gestao-de-locais/`. As decisões marcadas como Proposta foram aceitas pelo usuário em 2026-11-29 e esperam a revisão da equipe.
+
+### AD-040: Perfil ADMIN no módulo `administracao`; primeira conta criada na subida
+
+- **Status:** Proposta
+- **Decisão:** `TipoPerfil` ganha `ADMIN`. Um módulo novo, `administracao`, tem a tabela `administrador` (com as mesmas colunas de conta de `usuario`), o login `POST /api/v1/auth/admins/login` (username ou email, pelo mesmo `Autenticador`) e implementa `ProvedorDeConta`, então `/api/v1/contas/eu` também atende o admin.
+- **Primeira conta:** na subida, se `MAPAE_ADMIN_EMAIL` e `MAPAE_ADMIN_SENHA` existirem e não houver nenhum admin, a aplicação cria um com username `admin`, status `ATIVO` e `primeiro_acesso = true`. Sem as variáveis, ela sobe normalmente, sem admin.
+- **Motivo:** segue o padrão de `conta` e `locais` (cada dono de conta é um módulo). Não há cadastro público de admin, e nenhum hash ou senha vai para o git (AD-010).
+- **Alternativas descartadas:** promover um usuário a admin por uma coluna de papel (mistura dois tipos de conta); migração com o hash fixo (o hash ficaria no repositório).
+
+### AD-041: `/api/v1/admin/**` exige perfil ADMIN
+
+- **Status:** Proposta. Complementa a AD-037.
+- **Decisão:** o `SegurancaConfig` transforma a claim `perfil` em uma autoridade e exige `ADMIN` em `/api/v1/admin/**`. Sem token, ou com token inválido, dá 401. Token de USUARIO ou LOJA dá 403. Os dois saem em Problem Details.
+- **Consequência:** toda rota nova de administração precisa ficar sob `/api/v1/admin/`.
+
+### AD-042: Só o admin autenticado cadastra locais; o local cadastrado não ganha login de loja
+
+- **Status:** Confirmada (escolha do usuário em 2026-11-29, alternativa A)
+- **Decisão:** o cadastro de locais é feito só por um administrador autenticado (AD-040, AD-041). O local cadastrado pelo admin é um ponto do mapa mantido pela equipe e não tem login de loja (as colunas de `DadosDeAcesso` ficam nulas, o que o CHECK `ck_local_conta_completa` já permite).
+- **`POST /lojas`:** não muda nesta task. O autocadastro por estabelecimentos contraria o limite do produto da BACK-012 e será revisto em outra entrega.
+- **Consequência:** o admin edita e desativa qualquer local, inclusive os que vieram de loja, sem mexer no login da loja.
+
+### AD-043: Situação do local separada do status da conta
+
+- **Status:** Proposta
+- **Decisão:** `local.situacao` (`ATIVO` ou `DESATIVADO`) controla só a presença no mapa e nas interações. O `status` da conta da loja (AD-034) continua controlando só o login. `POST /api/v1/admin/locais/{id}/desativacao` desativa e `DELETE` na mesma rota reativa; as duas respondem 204 e repetir não altera nada. Um local desativado pode ser editado.
+- **Motivo:** desativar um local não deve bloquear o login da loja, e reativar evita um erro sem volta.
+
+### AD-044: Categorias em tabela, preenchidas por migração
+
+- **Status:** Confirmada (o usuário pediu a categoria `evento` em 2026-11-29)
+- **Decisão:** tabela `categoria` (`id`, `slug`, `nome`, `icone`) com: restaurante, bar, café/lanchonete, praia, ponto turístico, casa de show/balada, parque/praça, shopping/compras, museu/cultura, evento e outro. `GET /api/v1/categorias` é público. Não há CRUD de categoria; mudar a lista é uma nova migração.
+- **Motivo:** permite o filtro por categoria do RF02. O `icone` é só um nome; o app escolhe o desenho.
+- **Consequência:** o `tipo` em texto livre da loja continua como legado.
+
+### AD-045: Obrigatoriedade dos campos na API e no serviço; colunas novas anuláveis
+
+- **Status:** Confirmada (escolha do usuário em 2026-11-29)
+- **Obrigatórios:** `nome` (2 a 200), `descricao` (até 2000), `categoriaId`, `endereco.logradouro`, `bairro`, `cidade`, `uf` (2 letras) e `cep` (8 dígitos), `latitude` e `longitude`.
+- **Opcionais:** `endereco.numero` e `complemento`, `horarios` (lista vazia quer dizer não informado), `faixaPreco` e `fotos`.
+- **Onde fica a regra:** nas anotações do record da requisição e no serviço (`GestaoDeLocais`). No banco, as colunas novas são anuláveis, porque os locais já gravados no Supabase não têm esses dados; o banco só garante formato (CHECKs) e as chaves estrangeiras. Editar um local antigo obriga a completá-lo.
+- **Outras regras:** coordenadas em qualquer ponto válido do planeta, sem caixa de Sergipe (AD-028). Nome repetido é permitido (redes com várias unidades).
+
+### AD-046: Formatos de endereço, horários, faixa de preço e fotos
+
+- **Status:** Proposta
+- **Endereço:** `@Embeddable Endereco` com logradouro, número, complemento, bairro, cidade, UF e o `cep` que já existe em `local`.
+- **Horários:** tabela `local_horario` (dia da semana, abre, fecha). Mais de uma faixa por dia; `fecha` menor que `abre` passa da meia-noite; faixas sobrepostas dão 400.
+- **Faixa de preço:** enum `BAIXO`, `MEDIO`, `ALTO`, `MUITO_ALTO`, em vez de valores em reais.
+- **Fotos:** tabela `local_foto` com a chave do objeto no R2 e a ordem; de 0 a 10 por local, sem repetir; a primeira é a capa. A resposta traz a URL pública quando o R2 está configurado (AD-051). Gerar a URL de upload é outra task.
+
+### AD-047: Evento é uma categoria com início e fim
+
+- **Status:** Confirmada (escolha do usuário em 2026-11-29)
+- **Decisão:** `local` ganha `inicio` e `fim`. Na categoria `evento`, os dois são obrigatórios, `fim` precisa ser depois de `inicio` e `horarios` é recusado. Nas outras categorias, `inicio` e `fim` são recusados.
+- **No mapa:** o evento aparece desde o cadastro, para o usuário se programar, e some depois do `fim` sem ser desativado nem apagado. O admin continua vendo o evento encerrado.
+- **Motivo:** cobre eventos como encontros de carros e shows públicos dentro do prazo do MVP.
+- **Limitação:** um show dentro de um bar já cadastrado vira um ponto separado. A entidade `Evento` própria, ligada a um local, fica para o produto completo.
+
+### AD-048: Descoberta filtra ativos e eventos não encerrados; interface `DisponibilidadeDeLocal`
+
+- **Status:** Proposta
+- **Decisão:** as consultas de `/api/v1/locais/area` e `/api/v1/locais/proximos` passam a filtrar `situacao = 'ATIVO' AND (fim IS NULL OR fim > now())`, além de `posicao IS NOT NULL`. O módulo `locais` expõe a interface pública `DisponibilidadeDeLocal.aceitaInteracao(localId)`.
+- **Consequência:** quem implementar a confirmação de ida e o feed precisa chamar essa interface antes de registrar uma interação com um local.
+
+### AD-049: Nada é apagado
+
+- **Status:** Proposta
+- **Decisão:** não existe exclusão de local. O histórico fica em `criado_por`, `atualizado_por`, `desativado_por` (id do admin, sem chave estrangeira entre módulos) e nas datas. Não há tabela de auditoria com antes e depois de cada alteração.
+- **Motivo:** cumpre o "sem apagar histórico" da BACK-012 sem o custo de uma auditoria completa no MVP.
+
+### AD-050: Edição por `PUT` completo e paginação do admin
+
+- **Status:** Proposta
+- **Decisão:** `PUT /api/v1/admin/locais/{id}` substitui todos os dados editáveis, com as mesmas validações do cadastro. `GET /api/v1/admin/locais` é paginado (`pagina` a partir de 0, `tamanho` padrão 20 e máximo 100, ordem por `nome`), com filtros de situação, categoria e nome, e responde `{ itens, pagina, tamanho, totalItens, totalPaginas }`.
+- **Motivo:** o painel manda o formulário inteiro. O máximo de 100 vale para uma tela de administração e não contraria a AD-028, que trata das consultas do mapa.
+
+### AD-051: R2 configurado por `R2Propriedades` e ligado só quando configurado
+
+- **Status:** Proposta
+- **Decisão:** declarar o AWS SDK S3 no `pom.xml`, que faltava; trocar os `@Value` por um record `@ConfigurationProperties`; usar um só endpoint no `S3Client` e no `S3Presigner`; ligar os beans do R2 só quando configurados. Sem configuração, as fotos saem só com a chave.
+- **Motivo:** sem a dependência, o código do R2 não compila, e sem as variáveis a aplicação não subia, o que travava os testes de toda a equipe.

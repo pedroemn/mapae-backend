@@ -38,6 +38,18 @@
 - **AD-037** (2026-11-11, proposta): Só `/api/v1/contas/**` exige token; cada task futura protege as suas rotas no `SegurancaConfig`.
 - **AD-038** (2026-11-11, proposta): `/contas/eu` usa a porta `ProvedorDeConta` em `compartilhado` (módulo OPEN), sem `conta` depender de `locais`.
 - **AD-039** (2026-11-12, proposta): CORS para `/api/**` com origens de `MAPAE_CORS_ORIGENS` (padrão localhost:3000 e 5173); só `Authorization` e `Content-Type`, sem cookies.
+- **AD-040** (2026-11-29, proposta): Perfil ADMIN no módulo `administracao`; login `/auth/admins/login`; primeira conta criada na subida por `MAPAE_ADMIN_EMAIL`/`MAPAE_ADMIN_SENHA`.
+- **AD-041** (2026-11-29, proposta): `/api/v1/admin/**` exige perfil ADMIN; 401 sem token, 403 com outro perfil.
+- **AD-042** (2026-11-29): Só o admin autenticado cadastra locais; o local cadastrado não ganha login de loja; `POST /lojas` não muda.
+- **AD-043** (2026-11-29, proposta): `local.situacao` (ATIVO/DESATIVADO) separada do status da conta; desativar e reativar; desativado pode ser editado.
+- **AD-044** (2026-11-29): Tabela `categoria` com 11 categorias (inclui `evento`), rota pública, sem CRUD.
+- **AD-045** (2026-11-29): Obrigatoriedade na API e no serviço; colunas novas anuláveis por causa dos dados legados; coordenadas sem caixa; nome repetido permitido.
+- **AD-046** (2026-11-29, proposta): Endereço embeddable, horários em `local_horario`, faixa de preço em enum, fotos como chaves do R2 (até 10).
+- **AD-047** (2026-11-29): Evento é categoria com `inicio`/`fim` obrigatórios; aparece desde o cadastro e sai do mapa depois do `fim`.
+- **AD-048** (2026-11-29, proposta): Descoberta filtra ATIVO e evento não encerrado; `DisponibilidadeDeLocal` para feed e confirmação de ida.
+- **AD-049** (2026-11-29, proposta): Nada é apagado; histórico por `criado_por`, `atualizado_por`, `desativado_por` e datas.
+- **AD-050** (2026-11-29, proposta): Edição por `PUT` completo; paginação do admin com padrão 20 e máximo 100.
+- **AD-051** (2026-11-29, proposta): R2 com `R2Propriedades`, dependência do SDK no `pom.xml` e beans só quando configurado.
 
 ## Referências
 
@@ -50,3 +62,4 @@
 - Feature `conta-e-login`: T1 a T8 implementadas no working tree, sem commit (AD-001); 159 testes passando com `./mvnw test` (inclui CORS, AD-039); Verificador PASS na iteração 3 (2026-11-12). Migração `V20261111103000__criar_contas` aplicada no Supabase em 2026-11-11 (não alterar o arquivo: o checksum já está gravado). Relatório do Verificador em `.specs/features/conta-e-login/validation.md`.
 - `MAPAE_JWT_SEGREDO` foi gerado no `.env` local; cada integrante precisa do seu.
 - Próximas tasks: cadastro de locais de clientes com posição (AD-029) e registro da confirmação de ida (AD-026), que agora pode usar o token.
+- Feature `gestao-de-locais` (BACK-012): spec, design e tasks escritos em 2026-11-29, sem código. T0 (correção do R2) a T10 (migrações no Supabase). Aguarda a revisão da equipe e a liberação do usuário para começar a T0.
