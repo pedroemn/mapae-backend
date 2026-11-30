@@ -140,10 +140,10 @@ T9 → T10
 
 **Done when**:
 
-- [ ] Sobe com `ddl-auto=validate`
-- [ ] Teste de schema: colunas, CHECKs, FKs, unicidade das fotos, RLS e as 11 categorias
-- [ ] As linhas que já existiam (local do V2 e loja) continuam iguais e com `situacao = ATIVO`
-- [ ] Gate check passes: `./mvnw test`
+- [x] Sobe com `ddl-auto=validate`
+- [x] Teste de schema: colunas, CHECKs, FKs, unicidade das fotos, RLS e as 11 categorias
+- [x] As linhas que já existiam (local do V2 e loja) continuam iguais e com `situacao = ATIVO`
+- [x] Gate check passes: `./mvnw test` (217 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: full
@@ -416,6 +416,6 @@ Proof: `./mvnw -q test -Dtest='GestaoLocaisSchemaTests#linhasAntigas*'`
 
 ## Handoff
 
-**Settled mid-build:** "Manter AD-001", "Seguir sem Python", "Inline, nesta sessão" (2026-11-29).
+**Settled mid-build:** "Manter AD-001", "Seguir sem Python", "Inline, nesta sessão" (2026-11-29). T3: "Conferir só as 13" — `ContasSchemaTests#tabelaLocalGanhaColunasDeContaEPosicaoOpcional` passa a usar `containsAllEntriesOf` com as 13 colunas da CONTA-02; a lista completa (31) fica em `GestaoLocaisSchemaTests` (2026-11-29).
 **Dispatched:** nenhum.
 **Walked:** não se aplica (feature sem tela).

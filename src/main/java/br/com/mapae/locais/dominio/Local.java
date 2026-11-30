@@ -2,13 +2,24 @@ package br.com.mapae.locais.dominio;
 
 import br.com.mapae.compartilhado.seguranca.DadosDeAcesso;
 import br.com.mapae.compartilhado.seguranca.TipoPerfil;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Embedded;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.locationtech.jts.geom.Coordinate;
@@ -43,6 +54,62 @@ public class Local {
     /** Nulo nos locais criados antes das contas de loja. */
     @Embedded
     private DadosDeAcesso acesso;
+
+    // Dados mantidos pelo admin (AD-045 a AD-047). Anuláveis no banco: os locais antigos não os têm.
+
+    @Column(length = 2000)
+    private String descricao;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "categoria_id")
+    private Categoria categoria;
+
+    @Embedded
+    private Endereco endereco;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "faixa_preco", length = 20)
+    private FaixaPreco faixaPreco;
+
+    /** Período do evento; nulo nas outras categorias. */
+    private Instant inicio;
+
+    private Instant fim;
+
+    @ElementCollection
+    @CollectionTable(name = "local_horario", joinColumns = @JoinColumn(name = "local_id"))
+    private List<HorarioFuncionamento> horarios = new ArrayList<>();
+
+    /** Chaves dos objetos no R2; a posição na lista é a coluna `ordem`, e a primeira é a capa. */
+    @ElementCollection
+    @CollectionTable(name = "local_foto", joinColumns = @JoinColumn(name = "local_id"))
+    @OrderColumn(name = "ordem")
+    @Column(name = "chave", nullable = false, length = 500)
+    private List<String> fotos = new ArrayList<>();
+
+    // Situação e histórico (AD-043, AD-049). Os ids são de admin, sem chave estrangeira (AD-005).
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private SituacaoLocal situacao = SituacaoLocal.ATIVO;
+
+    @Column(name = "criado_por")
+    private Long criadoPor;
+
+    @Column(name = "atualizado_por")
+    private Long atualizadoPor;
+
+    @Column(name = "desativado_por")
+    private Long desativadoPor;
+
+    @Column(name = "local_criado_em")
+    private Instant criadoEm;
+
+    @Column(name = "local_atualizado_em")
+    private Instant atualizadoEm;
+
+    @Column(name = "desativado_em")
+    private Instant desativadoEm;
 
     protected Local() {
     }
@@ -88,5 +155,65 @@ public class Local {
 
     public DadosDeAcesso getAcesso() {
         return acesso;
+    }
+
+    public String getDescricao() {
+        return descricao;
+    }
+
+    public Categoria getCategoria() {
+        return categoria;
+    }
+
+    public Endereco getEndereco() {
+        return endereco;
+    }
+
+    public FaixaPreco getFaixaPreco() {
+        return faixaPreco;
+    }
+
+    public Instant getInicio() {
+        return inicio;
+    }
+
+    public Instant getFim() {
+        return fim;
+    }
+
+    public List<HorarioFuncionamento> getHorarios() {
+        return List.copyOf(horarios);
+    }
+
+    public List<String> getFotos() {
+        return List.copyOf(fotos);
+    }
+
+    public SituacaoLocal getSituacao() {
+        return situacao;
+    }
+
+    public Long getCriadoPor() {
+        return criadoPor;
+    }
+
+    public Long getAtualizadoPor() {
+        return atualizadoPor;
+    }
+
+    public Long getDesativadoPor() {
+        return desativadoPor;
+    }
+
+    public Instant getCriadoEm() {
+        return criadoEm;
+    }
+
+    public Instant getAtualizadoEm() {
+        return atualizadoEm;
+    }
+
+    public Instant getDesativadoEm() {
+        return desativadoEm;
     }
 }

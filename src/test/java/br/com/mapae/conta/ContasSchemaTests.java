@@ -84,7 +84,9 @@ class ContasSchemaTests {
     // CONTA-02
     @Test
     void tabelaLocalGanhaColunasDeContaEPosicaoOpcional() {
-        assertThat(colunas("local")).containsExactlyInAnyOrderEntriesOf(Map.ofEntries(
+        // Só as colunas da CONTA-02; a lista completa de local fica em GestaoLocaisSchemaTests
+        // (decisão do usuário em 2026-11-29, T3 da gestao-de-locais)
+        assertThat(colunas("local")).containsAllEntriesOf(Map.ofEntries(
                 Map.entry("id", "bigint:NO"),
                 Map.entry("nome", "character varying:NO"),
                 Map.entry("posicao", "USER-DEFINED:YES"),

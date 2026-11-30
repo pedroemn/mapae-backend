@@ -87,7 +87,7 @@ Preenchida na migração com as 11 categorias da spec (GLOC-10). RLS ligado.
 | `complemento` | VARCHAR(100) | — |
 | `bairro` | VARCHAR(100) | — |
 | `cidade` | VARCHAR(100) | — |
-| `uf` | CHAR(2) | CHECK `^[A-Z]{2}$` |
+| `uf` | VARCHAR(2) | CHECK `^[A-Z]{2}$` |
 | `faixa_preco` | VARCHAR(20) | CHECK no enum |
 | `inicio`, `fim` | TIMESTAMPTZ | CHECK `fim > inicio` quando os dois existem |
 | `situacao` | VARCHAR(20) | NOT NULL DEFAULT `'ATIVO'`, CHECK `ATIVO`/`DESATIVADO` |
@@ -100,9 +100,13 @@ O `cep` já existe e é reaproveitado no endereço. `criado_em` e `atualizado_em
 
 `id`, `local_id` (FK com `ON DELETE CASCADE`), `dia_semana` (CHECK `SEGUNDA` a `DOMINGO`), `abre TIME`, `fecha TIME` (CHECK `abre <> fecha`). A sobreposição é validada no serviço. RLS ligado.
 
+No JPA, `HorarioFuncionamento` é um `@Embeddable` numa `@ElementCollection` de `Local`. `abre` e `fecha` usam `LocalTimeJdbcType`, porque o `hibernate.jdbc.time_zone=UTC` deslocaria o `LocalTime` pelo fuso da JVM.
+
 ### Tabela `local_foto` (nova)
 
-`id`, `local_id` (FK), `chave VARCHAR(500)`, `ordem SMALLINT` (0 a 9), `UNIQUE (local_id, chave)`, `UNIQUE (local_id, ordem)`. RLS ligado.
+`id`, `local_id` (FK com `ON DELETE CASCADE`), `chave VARCHAR(500)` (não vazia), `ordem INTEGER` (0 a 9), `UNIQUE (local_id, chave)` e `UNIQUE (local_id, ordem)`, os dois `DEFERRABLE INITIALLY DEFERRED` para a edição poder reordenar. RLS ligado.
+
+No JPA, as fotos são uma `@ElementCollection` de chaves (`List<String>`) com `@OrderColumn("ordem")`; não há entidade `FotoLocal`. O `Endereco` é um `@Embeddable` sem o `cep`, que continua em `Local` porque a coluna também serve à conta da loja.
 
 ### Índice
 
