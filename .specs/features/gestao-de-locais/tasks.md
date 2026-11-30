@@ -159,8 +159,8 @@ T9 → T10
 
 **Done when**:
 
-- [ ] Devolve as 11 categorias por `nome`, sem token
-- [ ] Gate check passes: `./mvnw -q test -Dtest=CategoriasTests`
+- [x] Devolve as 11 categorias por `nome`, sem token
+- [x] Gate check passes: `./mvnw -q test -Dtest=CategoriasTests` (5 testes; suíte completa 222, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: quick
