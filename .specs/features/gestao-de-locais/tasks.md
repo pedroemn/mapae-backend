@@ -218,12 +218,12 @@ T9 → T10
 
 **Done when**:
 
-- [ ] 204 nas duas operações; repetir não altera nada (datas iguais)
-- [ ] `desativadoPor` e `desativadoEm` gravados e limpos na reativação
-- [ ] A linha, os horários e as fotos continuam no banco
-- [ ] Loja desativada continua logando
-- [ ] 404
-- [ ] Gate check passes: `./mvnw test`
+- [x] 204 nas duas operações; repetir não altera nada (datas iguais)
+- [x] `desativadoPor` e `desativadoEm` gravados e limpos na reativação
+- [x] A linha, os horários e as fotos continuam no banco
+- [x] Loja desativada continua logando
+- [x] 404
+- [x] Gate check passes: `./mvnw test` (352 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: full

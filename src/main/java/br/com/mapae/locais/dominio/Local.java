@@ -153,6 +153,29 @@ public class Local {
         atualizadoEm = agora;
     }
 
+    /**
+     * Tira o local do mapa e das interações, sem apagar nada (AD-043, AD-049). Idempotente: se já está
+     * desativado, não altera quem desativou nem quando. O login da loja não muda.
+     */
+    public void desativar(long adminId, Instant agora) {
+        if (situacao == SituacaoLocal.DESATIVADO) {
+            return;
+        }
+        situacao = SituacaoLocal.DESATIVADO;
+        desativadoPor = adminId;
+        desativadoEm = agora;
+    }
+
+    /** Volta o local para o mapa e limpa o histórico de desativação. Idempotente. */
+    public void reativar() {
+        if (situacao == SituacaoLocal.ATIVO) {
+            return;
+        }
+        situacao = SituacaoLocal.ATIVO;
+        desativadoPor = null;
+        desativadoEm = null;
+    }
+
     /** Substitui todos os dados editáveis; a conta da loja e a situação não mudam. */
     private void aplicar(DadosDoLocal dados) {
         nome = dados.nome();

@@ -27,9 +27,11 @@ import java.net.URI;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Locale;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -37,6 +39,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Gestão de locais pela equipe administrativa; só o perfil ADMIN chega aqui (AD-041, AD-042). */
@@ -81,6 +84,23 @@ public class AdminLocaisController {
     public LocalAdmin editar(@AuthenticationPrincipal Jwt token, @PathVariable long id,
                              @Valid @RequestBody LocalRequest corpo) {
         return gestao.editar(ContaAutenticada.de(token).id(), id, corpo.informado());
+    }
+
+    @Operation(summary = "Desativa um local",
+            description = "Tira o local do mapa e das interações, sem apagar nada. Repetir não altera nada. "
+                    + "O login de uma loja continua funcionando.")
+    @PostMapping("/{id}/desativacao")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void desativar(@AuthenticationPrincipal Jwt token, @PathVariable long id) {
+        gestao.desativar(ContaAutenticada.de(token).id(), id);
+    }
+
+    @Operation(summary = "Reativa um local",
+            description = "Volta o local para o mapa e limpa quem desativou e quando. Repetir não altera nada.")
+    @DeleteMapping("/{id}/desativacao")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void reativar(@PathVariable long id) {
+        gestao.reativar(id);
     }
 
     @Operation(summary = "Detalhe de um local", description = "Inclui horários, fotos com URL e o histórico.")

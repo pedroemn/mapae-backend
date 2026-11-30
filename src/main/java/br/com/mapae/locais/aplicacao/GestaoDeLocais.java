@@ -68,6 +68,18 @@ public class GestaoDeLocais {
         return LocalAdmin.de(locais.saveAndFlush(local), armazenamento);
     }
 
+    /** GLOC-30: repetir não altera nada. */
+    @Transactional
+    public void desativar(long adminId, long id) {
+        existente(id).desativar(adminId, agora());
+    }
+
+    /** GLOC-31: repetir não altera nada. */
+    @Transactional
+    public void reativar(long id) {
+        existente(id).reativar();
+    }
+
     @Transactional(readOnly = true)
     public LocalAdmin buscar(long id) {
         return LocalAdmin.de(existente(id), armazenamento);
