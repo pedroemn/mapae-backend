@@ -101,12 +101,12 @@ T9 → T10
 
 **Done when**:
 
-- [ ] Teste de schema da tabela `administrador` (colunas, índices, CHECK, RLS)
-- [ ] Admin criado na subida; a segunda subida não duplica; sem variáveis, nada é criado
-- [ ] Login 200 com `perfil = ADMIN`; 401 igual para login e senha errados; 403 para conta não ATIVO
-- [ ] `/contas/eu`, primeiro acesso e troca de senha funcionam para o admin
-- [ ] `ModularidadeTests` verde
-- [ ] Gate check passes: `./mvnw test`
+- [x] Teste de schema da tabela `administrador` (colunas, índices, CHECK, RLS)
+- [x] Admin criado na subida; a segunda subida não duplica; sem variáveis, nada é criado
+- [x] Login 200 com `perfil = ADMIN`; 401 igual para login e senha errados; 403 para conta não ATIVO
+- [x] `/contas/eu`, primeiro acesso e troca de senha funcionam para o admin
+- [x] `ModularidadeTests` verde
+- [x] Gate check passes: `./mvnw test` (185 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: full
