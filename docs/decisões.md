@@ -57,18 +57,18 @@ Registro das decisões tomadas em cada task do `mapae-backend`, com o motivo de 
 | AD-037 | Só `/api/v1/contas/**` exige token; as outras rotas continuam públicas | Contas e login | Proposta |
 | AD-038 | `/api/v1/contas/eu` atende usuário e loja pela porta `ProvedorDeConta` | Contas e login | Proposta |
 | AD-039 | CORS liberado só para as origens do front, configuráveis por ambiente | Contas e login | Proposta |
-| AD-040 | Perfil ADMIN no módulo `administracao`; primeira conta criada na subida | Gestão de locais | Proposta |
-| AD-041 | `/api/v1/admin/**` exige perfil ADMIN (401 sem token, 403 com outro perfil) | Gestão de locais | Proposta |
-| AD-042 | Só o admin autenticado cadastra locais; o local cadastrado não ganha login de loja | Gestão de locais | Confirmada |
-| AD-043 | Situação do local separada do status da conta; desativar e reativar | Gestão de locais | Proposta |
-| AD-044 | Categorias em tabela, preenchidas por migração, com rota pública | Gestão de locais | Confirmada |
-| AD-045 | Obrigatoriedade dos campos na API e no serviço; colunas novas anuláveis | Gestão de locais | Confirmada |
-| AD-046 | Formatos de endereço, horários, faixa de preço e fotos | Gestão de locais | Proposta |
-| AD-047 | Evento é uma categoria com início e fim e sai do mapa depois do fim | Gestão de locais | Confirmada |
-| AD-048 | Descoberta filtra ativos e eventos não encerrados; interface `DisponibilidadeDeLocal` | Gestão de locais | Proposta |
-| AD-049 | Nada é apagado; histórico por `criado_por`, `atualizado_por` e datas | Gestão de locais | Proposta |
-| AD-050 | Edição por `PUT` completo e paginação do admin com máximo de 100 | Gestão de locais | Proposta |
-| AD-051 | R2 configurado por `R2Propriedades` e ligado só quando configurado | Gestão de locais | Proposta |
+| AD-040 | Perfil ADMIN no módulo `administracao`; primeira conta criada na subida | Gestão de locais | Proposta; implementada em 2026-11-29 |
+| AD-041 | `/api/v1/admin/**` exige perfil ADMIN (401 sem token, 403 com outro perfil) | Gestão de locais | Proposta; implementada em 2026-11-29 |
+| AD-042 | Só o admin autenticado cadastra locais; o local cadastrado não ganha login de loja | Gestão de locais | Confirmada; implementada em 2026-11-29 |
+| AD-043 | Situação do local separada do status da conta; desativar e reativar | Gestão de locais | Proposta; implementada em 2026-11-29 |
+| AD-044 | Categorias em tabela, preenchidas por migração, com rota pública | Gestão de locais | Confirmada; implementada em 2026-11-29 |
+| AD-045 | Obrigatoriedade dos campos na API e no serviço; colunas novas anuláveis | Gestão de locais | Confirmada; implementada em 2026-11-29 |
+| AD-046 | Formatos de endereço, horários, faixa de preço e fotos | Gestão de locais | Proposta; implementada em 2026-11-29 |
+| AD-047 | Evento é uma categoria com início e fim e sai do mapa depois do fim | Gestão de locais | Confirmada; implementada em 2026-11-29 |
+| AD-048 | Descoberta filtra ativos e eventos não encerrados; interface `DisponibilidadeDeLocal` | Gestão de locais | Proposta; implementada em 2026-11-29 |
+| AD-049 | Nada é apagado; histórico por `criado_por`, `atualizado_por` e datas | Gestão de locais | Proposta; implementada em 2026-11-29 |
+| AD-050 | Edição por `PUT` completo e paginação do admin com máximo de 100 | Gestão de locais | Proposta; implementada em 2026-11-29 |
+| AD-051 | R2 configurado por `R2Propriedades` e ligado só quando configurado | Gestão de locais | Proposta; implementada em 2026-11-29 |
 
 ---
 
@@ -450,7 +450,9 @@ O review desta task apontou os itens abaixo, atualizados na task de consultas ge
 ## Task: Gestão administrativa de locais (BACK-012)
 
 **Data:** 2026-11-29
-**Situação:** especificada, ainda sem código. Spec, design e tasks em `.specs/features/gestao-de-locais/`. As decisões marcadas como Proposta foram aceitas pelo usuário em 2026-11-29 e esperam a revisão da equipe.
+**Situação:** implementada em 2026-11-29 no working tree, sem commit (AD-001), com 368 testes passando em `./mvnw verify`. As migrações novas ainda não foram aplicadas no Supabase (T10). Spec, design e tasks em `.specs/features/gestao-de-locais/`. As decisões marcadas como Proposta foram aceitas pelo usuário em 2026-11-29 e esperam a revisão da equipe.
+
+**Migrações novas:** `V20261129120000__criar_administrador`, `V20261129130000__gestao_de_locais` e `V20261129140000__habilitar_unaccent`.
 
 ### AD-040: Perfil ADMIN no módulo `administracao`; primeira conta criada na subida
 
@@ -459,12 +461,14 @@ O review desta task apontou os itens abaixo, atualizados na task de consultas ge
 - **Primeira conta:** na subida, se `MAPAE_ADMIN_EMAIL` e `MAPAE_ADMIN_SENHA` existirem e não houver nenhum admin, a aplicação cria um com username `admin`, status `ATIVO` e `primeiro_acesso = true`. Sem as variáveis, ela sobe normalmente, sem admin.
 - **Motivo:** segue o padrão de `conta` e `locais` (cada dono de conta é um módulo). Não há cadastro público de admin, e nenhum hash ou senha vai para o git (AD-010).
 - **Alternativas descartadas:** promover um usuário a admin por uma coluna de papel (mistura dois tipos de conta); migração com o hash fixo (o hash ficaria no repositório).
+- **Na implementação:** o admin inicial tem o nome "Administrador". Com só uma das duas variáveis, a subida registra um aviso no log e não cria admin. Uma `MAPAE_ADMIN_SENHA` com menos de 8 caracteres ou mais de 72 bytes impede a subida, e o erro cita a variável.
 
 ### AD-041: `/api/v1/admin/**` exige perfil ADMIN
 
 - **Status:** Proposta. Complementa a AD-037.
 - **Decisão:** o `SegurancaConfig` transforma a claim `perfil` em uma autoridade e exige `ADMIN` em `/api/v1/admin/**`. Sem token, ou com token inválido, dá 401. Token de USUARIO ou LOJA dá 403. Os dois saem em Problem Details.
 - **Consequência:** toda rota nova de administração precisa ficar sob `/api/v1/admin/`.
+- **Na implementação:** a claim `perfil` vira a autoridade `PERFIL_<perfil>`, e a regra exige `PERFIL_ADMIN`. A regra cobre também caminhos de `/admin` que ainda não existem: um token de USUARIO recebe 403, e não 404.
 
 ### AD-042: Só o admin autenticado cadastra locais; o local cadastrado não ganha login de loja
 
@@ -501,6 +505,12 @@ O review desta task apontou os itens abaixo, atualizados na task de consultas ge
 - **Horários:** tabela `local_horario` (dia da semana, abre, fecha). Mais de uma faixa por dia; `fecha` menor que `abre` passa da meia-noite; faixas sobrepostas dão 400.
 - **Faixa de preço:** enum `BAIXO`, `MEDIO`, `ALTO`, `MUITO_ALTO`, em vez de valores em reais.
 - **Fotos:** tabela `local_foto` com a chave do objeto no R2 e a ordem; de 0 a 10 por local, sem repetir; a primeira é a capa. A resposta traz a URL pública quando o R2 está configurado (AD-051). Gerar a URL de upload é outra task.
+- **Na implementação:**
+  - O `cep` continua em `Local`, e não no `Endereco`, porque a mesma coluna serve à conta da loja.
+  - A `uf` é `VARCHAR(2)`: aceita maiúsculas ou minúsculas e é gravada em maiúsculas.
+  - `abre` e `fecha` usam `LocalTimeJdbcType`, porque o `hibernate.jdbc.time_zone=UTC` deslocava o horário em 3 horas.
+  - Qualquer erro de horário sai em `campos.horarios`.
+  - As fotos são uma lista de chaves com `@OrderColumn("ordem")`. Os únicos de `local_foto` são conferidos no commit (`DEFERRABLE INITIALLY DEFERRED`), para a edição poder reordenar as fotos.
 
 ### AD-047: Evento é uma categoria com início e fim
 
@@ -515,6 +525,7 @@ O review desta task apontou os itens abaixo, atualizados na task de consultas ge
 - **Status:** Proposta
 - **Decisão:** as consultas de `/api/v1/locais/area` e `/api/v1/locais/proximos` passam a filtrar `situacao = 'ATIVO' AND (fim IS NULL OR fim > now())`, além de `posicao IS NOT NULL`. O módulo `locais` expõe a interface pública `DisponibilidadeDeLocal.aceitaInteracao(localId)`.
 - **Consequência:** quem implementar a confirmação de ida e o feed precisa chamar essa interface antes de registrar uma interação com um local.
+- **Na implementação:** a interface fica em `locais.aplicacao`, anotada com `@NamedInterface("disponibilidade")`. `aceitaInteracao` não exige posição: uma loja ativa sem posição fica fora do mapa, mas aceita interação.
 
 ### AD-049: Nada é apagado
 
@@ -527,9 +538,15 @@ O review desta task apontou os itens abaixo, atualizados na task de consultas ge
 - **Status:** Proposta
 - **Decisão:** `PUT /api/v1/admin/locais/{id}` substitui todos os dados editáveis, com as mesmas validações do cadastro. `GET /api/v1/admin/locais` é paginado (`pagina` a partir de 0, `tamanho` padrão 20 e máximo 100, ordem por `nome`), com filtros de situação, categoria e nome, e responde `{ itens, pagina, tamanho, totalItens, totalPaginas }`.
 - **Motivo:** o painel manda o formulário inteiro. O máximo de 100 vale para uma tela de administração e não contraria a AD-028, que trata das consultas do mapa.
+- **Filtro de nome:** procura o trecho sem diferenciar maiúsculas e acentos, com a extensão `unaccent` (migração `V20261129140000__habilitar_unaccent`, no schema `extensions`, como o PostGIS). `%`, `_` e `\` são buscados como texto.
+- **Na implementação:** a edição não muda `situacao` nem o login da loja. Desativar e reativar não mudam `atualizado_por` nem `atualizado_em`, que continuam registrando a última edição dos dados.
 
 ### AD-051: R2 configurado por `R2Propriedades` e ligado só quando configurado
 
 - **Status:** Proposta
 - **Decisão:** declarar o AWS SDK S3 no `pom.xml`, que faltava; trocar os `@Value` por um record `@ConfigurationProperties`; usar um só endpoint no `S3Client` e no `S3Presigner`; ligar os beans do R2 só quando configurados. Sem configuração, as fotos saem só com a chave.
 - **Motivo:** sem a dependência, o código do R2 não compila, e sem as variáveis a aplicação não subia, o que travava os testes de toda a equipe.
+- **Na implementação:**
+  - Um único `@Bean ArmazenamentoService` no `R2Config` escolhe o `R2Service` ou o `ArmazenamentoSemR2`. O `@ConditionalOnProperty` trataria a variável vazia como presente.
+  - O endpoint vem de `CLOUDFLARE_ACCOUNT_ID`, e a `CLOUDFLARE_ENDPOINT` saiu.
+  - Com `CLOUDFLARE_R2_BUCKET` definido e sem as chaves, a aplicação não sobe e diz qual variável falta.

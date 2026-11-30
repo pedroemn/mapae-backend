@@ -62,4 +62,9 @@
 - Feature `conta-e-login`: T1 a T8 implementadas no working tree, sem commit (AD-001); 159 testes passando com `./mvnw test` (inclui CORS, AD-039); Verificador PASS na iteração 3 (2026-11-12). Migração `V20261111103000__criar_contas` aplicada no Supabase em 2026-11-11 (não alterar o arquivo: o checksum já está gravado). Relatório do Verificador em `.specs/features/conta-e-login/validation.md`.
 - `MAPAE_JWT_SEGREDO` foi gerado no `.env` local; cada integrante precisa do seu.
 - Próximas tasks: cadastro de locais de clientes com posição (AD-029) e registro da confirmação de ida (AD-026), que agora pode usar o token.
-- Feature `gestao-de-locais` (BACK-012): spec, design e tasks escritos em 2026-11-29, sem código. T0 (correção do R2) a T10 (migrações no Supabase). Aguarda a revisão da equipe e a liberação do usuário para começar a T0.
+- Feature `gestao-de-locais` (BACK-012), branch `gestor-adm-local`:
+  - **Feito:** T0 a T9 implementadas no working tree em 2026-11-29, sem commit (AD-001). `./mvnw verify` verde com 368 testes.
+  - **Migrações novas, ainda não aplicadas no Supabase:** `V20261129120000__criar_administrador`, `V20261129130000__gestao_de_locais` e `V20261129140000__habilitar_unaccent`, que cria a extensão `unaccent` em `extensions`. Podem ser ajustadas até a T10; depois, nunca mais.
+  - **Próximo passo:** T10, aplicar as migrações no Supabase. Exige a confirmação explícita do usuário, porque mexe no banco de produção.
+  - **Depois da T10:** as provas das Checks rodam à mão, porque esta máquina não tem Python, e em seguida o Verificador independente.
+  - **Admin inicial:** `MAPAE_ADMIN_EMAIL` e `MAPAE_ADMIN_SENHA` só no `.env` de onde o admin deve ser criado.

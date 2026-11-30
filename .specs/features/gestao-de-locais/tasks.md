@@ -259,8 +259,8 @@ T9 → T10
 
 **Done when**:
 
-- [ ] `DocumentacaoApiTests` verde, com as rotas de `/admin/**` usando o esquema Bearer
-- [ ] Gate check passes: `./mvnw verify`
+- [x] `DocumentacaoApiTests` verde, com as rotas de `/admin/**` usando o esquema Bearer
+- [x] Gate check passes: `./mvnw verify` (368 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: build
