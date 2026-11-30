@@ -3,6 +3,7 @@ package br.com.mapae.compartilhado;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -16,17 +17,21 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.stream.Stream;
 import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
@@ -148,6 +153,58 @@ class SegurancaAdminTests {
                 .andExpect(jsonPath("$.id").value(1))
                 .andExpect(jsonPath("$.perfil").value("ADMIN"));
         assertThat(rota.chamadas).hasValue(1);
+    }
+
+    /**
+     * As 6 rotas reais de /admin/locais (Verificador: a matriz pede 401, 403 e atendimento em cada uma).
+     * O status do admin mostra que a requisição passou da segurança e chegou ao controller:
+     * a lista responde 200; id inexistente, 404; corpo vazio, 400 da validação.
+     */
+    static Stream<Arguments> rotasReaisDeAdmin() {
+        return Stream.of(
+                Arguments.of(HttpMethod.POST, "/api/v1/admin/locais", 400),
+                Arguments.of(HttpMethod.GET, "/api/v1/admin/locais", 200),
+                Arguments.of(HttpMethod.GET, "/api/v1/admin/locais/999999", 404),
+                Arguments.of(HttpMethod.PUT, "/api/v1/admin/locais/999999", 400),
+                Arguments.of(HttpMethod.POST, "/api/v1/admin/locais/999999/desativacao", 404),
+                Arguments.of(HttpMethod.DELETE, "/api/v1/admin/locais/999999/desativacao", 404));
+    }
+
+    ResultActions chamarRota(HttpMethod metodo, String caminho, String autorizacao) throws Exception {
+        var requisicao = request(metodo, caminho).contentType(MediaType.APPLICATION_JSON).content("{}");
+        return mvc.perform(autorizacao == null ? requisicao : requisicao.header("Authorization", autorizacao));
+    }
+
+    // GLOC-07, nas rotas reais
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("rotasReaisDeAdmin")
+    void semTokenNasRotasReaisDeAdminDa401(HttpMethod metodo, String caminho, int statusDoAdmin) throws Exception {
+        chamarRota(metodo, caminho, null)
+                .andExpect(status().isUnauthorized())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail").value(TOKEN_INVALIDO));
+        chamarRota(metodo, caminho, "Bearer nao-e-um-jwt").andExpect(status().isUnauthorized());
+    }
+
+    // GLOC-08, nas rotas reais
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("rotasReaisDeAdmin")
+    void tokenDeUsuarioOuLojaNasRotasReaisDa403(HttpMethod metodo, String caminho, int statusDoAdmin)
+            throws Exception {
+        for (TipoPerfil perfil : new TipoPerfil[] {TipoPerfil.USUARIO, TipoPerfil.LOJA}) {
+            chamarRota(metodo, caminho, bearer(perfil))
+                    .andExpect(status().isForbidden())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.detail").value("O perfil do token não tem acesso a esta rota"));
+        }
+    }
+
+    // GLOC-09, nas rotas reais
+    @ParameterizedTest(name = "{0} {1}")
+    @MethodSource("rotasReaisDeAdmin")
+    void tokenDeAdminNasRotasReaisChegaAoController(HttpMethod metodo, String caminho, int statusDoAdmin)
+            throws Exception {
+        chamarRota(metodo, caminho, bearer(TipoPerfil.ADMIN)).andExpect(status().is(statusDoAdmin));
     }
 
     @TestConfiguration(proxyBeanMethods = false)

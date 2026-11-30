@@ -207,6 +207,21 @@ class AdminLocaisConsultaTests {
         listar(partes[0], partes[1]).andExpect(status().isBadRequest());
     }
 
+    // GLOC-23 (Verificador): uma página depois do fim vem vazia, com os totais, mesmo quando
+    // pagina * tamanho passa do maior int
+    @ParameterizedTest
+    @ValueSource(strings = {"3", "30000000", "2147483647"})
+    void paginacaoDepoisDoFimDevolvePaginaVaziaComOsTotais(String pagina) throws Exception {
+        inserirLocais(2);
+        listar("pagina", pagina, "tamanho", "100")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.itens.length()").value(0))
+                .andExpect(jsonPath("$.pagina").value(Integer.parseInt(pagina)))
+                .andExpect(jsonPath("$.tamanho").value(100))
+                .andExpect(jsonPath("$.totalItens").value(2))
+                .andExpect(jsonPath("$.totalPaginas").value(1));
+    }
+
     // GLOC-24
     @Test
     void detalheTrazOLocalCompletoComHistorico() throws Exception {

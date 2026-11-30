@@ -416,6 +416,6 @@ Proof: `./mvnw -q test -Dtest='GestaoLocaisSchemaTests#linhasAntigas*'`
 
 ## Handoff
 
-**Settled mid-build:** "Manter AD-001", "Seguir sem Python", "Inline, nesta sessão" (2026-11-29). T3: "Conferir só as 13" — `ContasSchemaTests#tabelaLocalGanhaColunasDeContaEPosicaoOpcional` passa a usar `containsAllEntriesOf` com as 13 colunas da CONTA-02; a lista completa (31) fica em `GestaoLocaisSchemaTests` (2026-11-29).
-**Dispatched:** nenhum.
+**Settled mid-build:** "Manter AD-001", "Seguir sem Python", "Inline, nesta sessão" (2026-11-29). T3: "Conferir só as 13" — `ContasSchemaTests#tabelaLocalGanhaColunasDeContaEPosicaoOpcional` passa a usar `containsAllEntriesOf` com as 13 colunas da CONTA-02; a lista completa (31) fica em `GestaoLocaisSchemaTests` (2026-11-29). Antes da T10: "Pode passar o verificador e antes de a gente startar T10, vamos revisar só a questão das três migrações do Supabase?" — provas e Verificador rodam antes da T10, e a T10 só começa depois da revisão das migrações com o usuário (2026-11-29). Depois da revisão: "o certo seria eu subir a branch e esperar a confirmação da minha equipe" — a T10 espera a aprovação do PR pela equipe; as migrações podem mudar até lá (2026-11-29).
+**Dispatched:** Verificador independente, 2026-11-29, sobre HEAD `43a492c` (o usuário commitou T1 a T9) com as provas verdes em `proofs.md`. Retornou: FAIL com 3 findings (nome aparado, página alta com 500, matriz de segurança nas rotas reais), corrigidos no working tree; rodada 2 das provas verde.
 **Walked:** não se aplica (feature sem tela).

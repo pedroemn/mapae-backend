@@ -39,6 +39,7 @@ public class GestaoDeLocais {
 
     public static final int MAXIMO_FOTOS = 10;
     public static final int MAXIMO_CHAVE_FOTO = 500;
+    public static final int MINIMO_NOME = 2;
 
     private static final Pattern HORA = Pattern.compile("([01]\\d|2[0-3]):[0-5]\\d");
     private static final int MINUTOS_DIA = 24 * 60;
@@ -88,8 +89,16 @@ public class GestaoDeLocais {
     /** Página ordenada por nome (e id, para desempatar), com os filtros que vierem (GLOC-21 e GLOC-22). */
     @Transactional(readOnly = true)
     public PaginaDeLocais listar(SituacaoLocal situacao, Long categoriaId, String nome, int pagina, int tamanho) {
-        Page<Local> encontrados = locais.listarParaAdmin(situacao, categoriaId, padraoDeNome(nome),
-                PageRequest.of(pagina, tamanho, Sort.by("nome", "id")));
+        Sort ordem = Sort.by("nome", "id");
+        String padrao = padraoDeNome(nome);
+        if ((long) pagina * tamanho > Integer.MAX_VALUE) {
+            // Página além do que um deslocamento int alcança: está depois do fim, então vem vazia, com os totais
+            long total = locais.listarParaAdmin(situacao, categoriaId, padrao, PageRequest.of(0, 1, ordem))
+                    .getTotalElements();
+            return new PaginaDeLocais(List.of(), pagina, tamanho, total, (int) ((total + tamanho - 1) / tamanho));
+        }
+        Page<Local> encontrados = locais.listarParaAdmin(situacao, categoriaId, padrao,
+                PageRequest.of(pagina, tamanho, ordem));
         return new PaginaDeLocais(encontrados.stream().map(l -> LocalAdmin.de(l, armazenamento)).toList(),
                 pagina, tamanho, encontrados.getTotalElements(), encontrados.getTotalPages());
     }
@@ -100,6 +109,10 @@ public class GestaoDeLocais {
 
     private DadosDoLocal validar(LocalInformado informado) {
         Map<String, String> campos = new LinkedHashMap<>();
+        // O @Size da requisição mede o texto cru; o nome gravado é aparado, então o mínimo vale depois do trim
+        if (informado.nome().trim().length() < MINIMO_NOME) {
+            campos.put("nome", "deve ter de " + MINIMO_NOME + " a 200 caracteres, sem contar os espaços das pontas");
+        }
         Categoria categoria = categorias.findById(informado.categoriaId()).orElse(null);
         if (categoria == null) {
             campos.put("categoriaId", "categoria não existe");

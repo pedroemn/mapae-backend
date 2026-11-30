@@ -185,6 +185,9 @@ class AdminLocaisCadastroTests {
     static Stream<Arguments> foraDaRegra() {
         return Stream.of(
                 Arguments.of("nome", "A"),
+                // Verificador: o mínimo vale depois de aparar as pontas
+                Arguments.of("nome", " A"),
+                Arguments.of("nome", "  A  "),
                 Arguments.of("nome", "x".repeat(201)),
                 Arguments.of("descricao", "x".repeat(2001)),
                 Arguments.of("endereco.logradouro", "x".repeat(201)),

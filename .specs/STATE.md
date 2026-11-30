@@ -65,6 +65,7 @@
 - Feature `gestao-de-locais` (BACK-012), branch `gestor-adm-local`:
   - **Feito:** T0 a T9 implementadas no working tree em 2026-11-29, sem commit (AD-001). `./mvnw verify` verde com 368 testes.
   - **Migrações novas, ainda não aplicadas no Supabase:** `V20261129120000__criar_administrador`, `V20261129130000__gestao_de_locais` e `V20261129140000__habilitar_unaccent`, que cria a extensão `unaccent` em `extensions`. Podem ser ajustadas até a T10; depois, nunca mais.
-  - **Próximo passo:** T10, aplicar as migrações no Supabase. Exige a confirmação explícita do usuário, porque mexe no banco de produção.
-  - **Depois da T10:** as provas das Checks rodam à mão, porque esta máquina não tem Python, e em seguida o Verificador independente.
+  - **Verificação:** provas e Verificador independente rodaram antes da T10, a pedido do usuário. O Verificador deu FAIL com 3 findings (nome aparado, página alta com 500, matriz de segurança). Os 3 foram corrigidos e a rodada 2 das provas passou (ver `verification.md` e `proofs.md`).
+  - **Próximo passo:** o usuário sobe a branch e abre o PR. A T10, aplicar as migrações no Supabase, só começa depois que a equipe aprovar, e exige uma nova confirmação explícita do usuário. Antes de aplicar, conferir só por leitura a última versão no `flyway.flyway_schema_history` do Supabase, também com o ok do usuário.
+  - **Pontos para a revisão da equipe:** ADs 041, 043, 046 e 048 a 051 ainda estão como Proposta. A 043, a 046 e a 049 mexem no schema. A equipe também deve revisar os nomes das 11 categorias (viram dados) e o `ON DELETE CASCADE` em horários e fotos.
   - **Admin inicial:** `MAPAE_ADMIN_EMAIL` e `MAPAE_ADMIN_SENHA` só no `.env` de onde o admin deve ser criado.
