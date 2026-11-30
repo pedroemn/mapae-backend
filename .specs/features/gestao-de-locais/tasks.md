@@ -239,11 +239,11 @@ T9 → T10
 
 **Done when**:
 
-- [ ] Desativado e evento encerrado fora de `/area` e de `/proximos` (com e sem raio, com e sem coordenadas)
-- [ ] Evento futuro e reativado aparecem
-- [ ] `aceitaInteracao`: falso para inexistente, desativado e evento encerrado; verdadeiro para ativo
-- [ ] `ConsultasGeograficasTests` continua verde
-- [ ] Gate check passes: `./mvnw verify`
+- [x] Desativado e evento encerrado fora de `/area` e de `/proximos` (com e sem raio, com e sem coordenadas)
+- [x] Evento futuro e reativado aparecem
+- [x] `aceitaInteracao`: falso para inexistente, desativado e evento encerrado; verdadeiro para ativo
+- [x] `ConsultasGeograficasTests` continua verde
+- [x] Gate check passes: `./mvnw verify` (367 testes, 0 falhas, jar gerado, 2026-11-29)
 
 **Tests**: integration
 **Gate**: build

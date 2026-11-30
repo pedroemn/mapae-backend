@@ -41,6 +41,7 @@ public interface LocalRepository extends JpaRepository<Local, Long> {
                    ST_X(CAST(l.posicao AS geometry)) AS "longitude"
             FROM local l
             WHERE CAST(l.posicao AS geometry) && ST_MakeEnvelope(:oeste, :sul, :leste, :norte, 4326)
+              AND l.situacao = 'ATIVO' AND (l.fim IS NULL OR l.fim > now())
             ORDER BY l.id
             LIMIT :limite
             """, nativeQuery = true)
@@ -58,6 +59,7 @@ public interface LocalRepository extends JpaRepository<Local, Long> {
                    CAST(NULL AS double precision) AS "distanciaMetros"
             FROM local l
             WHERE l.posicao IS NOT NULL
+              AND l.situacao = 'ATIVO' AND (l.fim IS NULL OR l.fim > now())
             ORDER BY l.id
             LIMIT :limite
             """, nativeQuery = true)
@@ -71,6 +73,7 @@ public interface LocalRepository extends JpaRepository<Local, Long> {
                    ST_Distance(l.posicao, CAST(ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326) AS geography)) AS "distanciaMetros"
             FROM local l
             WHERE l.posicao IS NOT NULL
+              AND l.situacao = 'ATIVO' AND (l.fim IS NULL OR l.fim > now())
             ORDER BY "distanciaMetros", l.id
             LIMIT :limite
             """, nativeQuery = true)
@@ -86,6 +89,7 @@ public interface LocalRepository extends JpaRepository<Local, Long> {
                    ST_Distance(l.posicao, CAST(ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326) AS geography)) AS "distanciaMetros"
             FROM local l
             WHERE ST_DWithin(l.posicao, CAST(ST_SetSRID(ST_MakePoint(:longitude, :latitude), 4326) AS geography), :raioMetros)
+              AND l.situacao = 'ATIVO' AND (l.fim IS NULL OR l.fim > now())
             ORDER BY "distanciaMetros", l.id
             LIMIT :limite
             """, nativeQuery = true)
@@ -93,6 +97,14 @@ public interface LocalRepository extends JpaRepository<Local, Long> {
                                       @Param("longitude") double longitude,
                                       @Param("raioMetros") double raioMetros,
                                       @Param("limite") int limite);
+
+    /** Mesmo critério das consultas do mapa, sem exigir posição (AD-048, GLOC-37). */
+    @Query(value = """
+            SELECT EXISTS (
+                SELECT 1 FROM local l
+                WHERE l.id = :id AND l.situacao = 'ATIVO' AND (l.fim IS NULL OR l.fim > now()))
+            """, nativeQuery = true)
+    boolean disponivel(@Param("id") long id);
 
     interface LocalNaArea {
         Long getId();
