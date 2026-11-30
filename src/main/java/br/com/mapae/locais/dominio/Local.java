@@ -143,6 +143,16 @@ public class Local {
         return local;
     }
 
+    /**
+     * Edição pelo admin (AD-050): substitui os dados editáveis e registra quem e quando. A situação
+     * continua a mesma, e o login da loja (`acesso`) não é tocado (GLOC-28, GLOC-29).
+     */
+    public void editar(DadosDoLocal dados, long adminId, Instant agora) {
+        aplicar(dados);
+        atualizadoPor = adminId;
+        atualizadoEm = agora;
+    }
+
     /** Substitui todos os dados editáveis; a conta da loja e a situação não mudam. */
     private void aplicar(DadosDoLocal dados) {
         nome = dados.nome();

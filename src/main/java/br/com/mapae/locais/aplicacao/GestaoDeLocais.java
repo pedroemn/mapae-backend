@@ -60,6 +60,14 @@ public class GestaoDeLocais {
         return LocalAdmin.de(local, armazenamento);
     }
 
+    /** PUT completo, com as mesmas validações do cadastro; um corpo inválido não altera nada (GLOC-25, GLOC-26). */
+    @Transactional
+    public LocalAdmin editar(long adminId, long id, LocalInformado informado) {
+        Local local = existente(id);
+        local.editar(validar(informado), adminId, agora());
+        return LocalAdmin.de(locais.saveAndFlush(local), armazenamento);
+    }
+
     @Transactional(readOnly = true)
     public LocalAdmin buscar(long id) {
         return LocalAdmin.de(existente(id), armazenamento);

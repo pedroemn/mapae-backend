@@ -33,6 +33,7 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -71,6 +72,15 @@ public class AdminLocaisController {
                                  @RequestParam(defaultValue = "0") @Min(0) int pagina,
                                  @RequestParam(defaultValue = "20") @Min(1) @Max(100) int tamanho) {
         return gestao.listar(situacao, categoriaId, nome, pagina, tamanho);
+    }
+
+    @Operation(summary = "Edita um local",
+            description = "Substitui todos os dados editáveis, com as mesmas regras do cadastro. Não muda a situação "
+                    + "(um local desativado continua desativado) nem o login de uma loja.")
+    @PutMapping("/{id}")
+    public LocalAdmin editar(@AuthenticationPrincipal Jwt token, @PathVariable long id,
+                             @Valid @RequestBody LocalRequest corpo) {
+        return gestao.editar(ContaAutenticada.de(token).id(), id, corpo.informado());
     }
 
     @Operation(summary = "Detalhe de um local", description = "Inclui horários, fotos com URL e o histórico.")

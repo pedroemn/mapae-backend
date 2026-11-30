@@ -198,11 +198,11 @@ T9 → T10
 
 **Done when**:
 
-- [ ] Edição válida 200, com `atualizadoPor` e `atualizadoEm` gravados
-- [ ] Corpo inválido 400 sem alterar nada no banco
-- [ ] 404; local desativado editável e continua desativado
-- [ ] Editar uma loja não mexe no login dela (o login da loja continua funcionando)
-- [ ] Gate check passes: `./mvnw test`
+- [x] Edição válida 200, com `atualizadoPor` e `atualizadoEm` gravados
+- [x] Corpo inválido 400 sem alterar nada no banco
+- [x] 404; local desativado editável e continua desativado
+- [x] Editar uma loja não mexe no login dela (o login da loja continua funcionando)
+- [x] Gate check passes: `./mvnw test` (342 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: full
