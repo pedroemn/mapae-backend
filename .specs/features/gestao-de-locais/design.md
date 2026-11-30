@@ -112,6 +112,10 @@ No JPA, as fotos são uma `@ElementCollection` de chaves (`List<String>`) com `@
 
 `idx_local_situacao` em `(situacao)`, para o filtro da descoberta.
 
+### Extensão `unaccent`
+
+Migração própria (`V20261129140000__habilitar_unaccent.sql`) que cria a extensão no schema `extensions`, como o PostGIS. A lista do admin filtra o nome com `lower(unaccent(nome)) LIKE`, e o serviço tira os acentos do termo e escapa `%`, `_` e `\` (GLOC-22).
+
 ## Contrato
 
 ### `LocalRequest` (POST e PUT)

@@ -20,6 +20,7 @@ import jakarta.persistence.Table;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 import org.locationtech.jts.geom.Coordinate;
@@ -78,10 +79,12 @@ public class Local {
 
     @ElementCollection
     @CollectionTable(name = "local_horario", joinColumns = @JoinColumn(name = "local_id"))
+    @BatchSize(size = 100)
     private List<HorarioFuncionamento> horarios = new ArrayList<>();
 
     /** Chaves dos objetos no R2; a posição na lista é a coluna `ordem`, e a primeira é a capa. */
     @ElementCollection
+    @BatchSize(size = 100)
     @CollectionTable(name = "local_foto", joinColumns = @JoinColumn(name = "local_id"))
     @OrderColumn(name = "ordem")
     @Column(name = "chave", nullable = false, length = 500)
@@ -127,6 +130,42 @@ public class Local {
     public Local(String nome, double latitude, double longitude) {
         this.nome = nome;
         this.posicao = WGS84.createPoint(new Coordinate(longitude, latitude));
+    }
+
+    /** Local cadastrado pelo admin: ATIVO e sem login de loja (AD-042). */
+    public static Local cadastrado(DadosDoLocal dados, long adminId, Instant agora) {
+        Local local = new Local();
+        local.aplicar(dados);
+        local.criadoPor = adminId;
+        local.criadoEm = agora;
+        local.atualizadoPor = adminId;
+        local.atualizadoEm = agora;
+        return local;
+    }
+
+    /** Substitui todos os dados editáveis; a conta da loja e a situação não mudam. */
+    private void aplicar(DadosDoLocal dados) {
+        nome = dados.nome();
+        descricao = dados.descricao();
+        categoria = dados.categoria();
+        endereco = dados.endereco();
+        cep = dados.cep();
+        posicao = WGS84.createPoint(new Coordinate(dados.longitude(), dados.latitude()));
+        horarios.clear();
+        horarios.addAll(dados.horarios());
+        faixaPreco = dados.faixaPreco();
+        fotos.clear();
+        fotos.addAll(dados.fotos());
+        inicio = dados.inicio();
+        fim = dados.fim();
+    }
+
+    public boolean temPosicao() {
+        return posicao != null;
+    }
+
+    public boolean isLoja() {
+        return acesso != null;
     }
 
     public Long getId() {

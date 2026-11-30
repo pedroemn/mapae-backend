@@ -176,13 +176,13 @@ T9 → T10
 
 **Done when**:
 
-- [ ] Cadastro válido 201 com `Location`, `situacao = ATIVO` e `criadoPor` = id do admin
-- [ ] Um teste por campo obrigatório faltando ou fora da regra (400 com o campo)
-- [ ] Categoria inexistente, horário sobreposto (inclusive o que passa da meia-noite), mais de 10 fotos, foto repetida, evento sem período, `fim <= inicio`, evento com horários e não evento com período: todos dão 400
-- [ ] Nome repetido aceito; campos do servidor no corpo são ignorados
-- [ ] Lista: paginação padrão, limites (400), filtros de situação, categoria e nome; mostra os desativados
-- [ ] Detalhe 200 e 404
-- [ ] Gate check passes: `./mvnw test`
+- [x] Cadastro válido 201 com `Location`, `situacao = ATIVO` e `criadoPor` = id do admin
+- [x] Um teste por campo obrigatório faltando ou fora da regra (400 com o campo)
+- [x] Categoria inexistente, horário sobreposto (inclusive o que passa da meia-noite), mais de 10 fotos, foto repetida, evento sem período, `fim <= inicio`, evento com horários e não evento com período: todos dão 400
+- [x] Nome repetido aceito; campos do servidor no corpo são ignorados
+- [x] Lista: paginação padrão, limites (400), filtros de situação, categoria e nome; mostra os desativados
+- [x] Detalhe 200 e 404
+- [x] Gate check passes: `./mvnw test` (325 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: full

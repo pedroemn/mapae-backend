@@ -2,6 +2,8 @@ package br.com.mapae.locais.dominio;
 
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -15,6 +17,22 @@ public interface LocalRepository extends JpaRepository<Local, Long> {
     boolean existsByAcessoUsername(String username);
 
     boolean existsByAcessoEmail(String email);
+
+    /**
+     * Lista do admin: todos os locais, inclusive desativados, eventos encerrados e lojas (GLOC-21).
+     * Cada filtro nulo é ignorado. `nome` chega em minúsculas, sem acentos, com os curingas
+     * escapados por barra invertida e entre `%`.
+     */
+    @Query("""
+            SELECT l FROM Local l
+            WHERE (:situacao IS NULL OR l.situacao = :situacao)
+              AND (:categoriaId IS NULL OR l.categoria.id = :categoriaId)
+              AND (:nome IS NULL OR lower(function('unaccent', l.nome)) LIKE :nome ESCAPE '\\')
+            """)
+    Page<Local> listarParaAdmin(@Param("situacao") SituacaoLocal situacao,
+                                @Param("categoriaId") Long categoriaId,
+                                @Param("nome") String nome,
+                                Pageable pagina);
 
     @Query(value = """
             SELECT l.id AS "id",
