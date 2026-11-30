@@ -122,9 +122,9 @@ T9 → T10
 
 **Done when**:
 
-- [ ] Sem token 401; USUARIO 403; LOJA 403; ADMIN passa (rota de teste ou a primeira rota real)
-- [ ] As rotas públicas e `/contas/**` continuam como antes (`SegurancaTests`, `CorsTests` verdes)
-- [ ] Gate check passes: `./mvnw test`
+- [x] Sem token 401; USUARIO 403; LOJA 403; ADMIN passa (rota de teste ou a primeira rota real)
+- [x] As rotas públicas e `/contas/**` continuam como antes (`SegurancaTests`, `CorsTests` verdes)
+- [x] Gate check passes: `./mvnw test` (193 testes, 0 falhas, 2026-11-29)
 
 **Tests**: integration
 **Gate**: full
